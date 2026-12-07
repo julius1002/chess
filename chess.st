@@ -404,7 +404,7 @@ Object subclass: ChessField [
 
        initPieces [
 	       |p|
-	     "1 to: 8 do: [:i | 
+	     1 to: 8 do: [:i | 
 		     p := Pawn new.
 		     p init: 'B'.
 		     self atX: i atY: 2 put: p.  
@@ -414,7 +414,7 @@ Object subclass: ChessField [
 		     p := Pawn new.
 		     p init: 'W'.
 		     self atX: i atY: 7 put: p.  
-	     ]."
+	     ].
 
 	     p := Rook new.
 	     p init: 'W'.
