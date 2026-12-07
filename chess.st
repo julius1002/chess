@@ -9,7 +9,7 @@ Object subclass: Piece [
 		^Nil
 	]
 
-        shortcut [
+	shortcut [
 	         |val|
 	          val := color, self symbol.
 	          ^val
