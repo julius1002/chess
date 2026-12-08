@@ -2,7 +2,7 @@
 
 Very basic chess for the cli. To start use:
 
-    gst -g chess.st
+    gst -g Chess.st
 
 Open TODOs:
 
