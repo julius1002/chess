@@ -41,12 +41,16 @@ Piece subclass: Pawn [
 
         validMove: field withFromCoords: fromCoords withToCoords: toCoords [
 		| fx fy tx ty targetPos isWForwardMove isBForwardMove isHittingBlack isHittingWhite|
-		(super targetIsOutOfBounds: toCoords getX Y: toCoords getY)
+		fx := fromCoords getX.
+	      	fy := fromCoords getY.
+	      	tx := toCoords getX.
+	      	ty := toCoords getY.
+
+		(super targetIsOutOfBounds: tx Y: ty)
 			ifTrue: [ 
 				Transcript show: 'Target field is out of Bounds err'.
 				^false
 			].	
-		fx := fromCoords getX.  fy := fromCoords getY.  tx := toCoords getX.  ty := toCoords getY.
 
 		targetPos := field atCoords: toCoords.
 
@@ -121,13 +125,16 @@ Piece subclass: Rook [
 
         validMove: field withFromCoords: fromCoords withToCoords: toCoords [
 		| fx fy tx ty targetPos isWForwardMove isBForwardMove isHittingBlack isHittingWhite|
-		(super targetIsOutOfBounds: toCoords getX Y: toCoords getY)
+		fx := fromCoords getX.
+	      	fy := fromCoords getY.
+	      	tx := toCoords getX.
+	      	ty := toCoords getY.
+
+		(super targetIsOutOfBounds: tx Y: ty)
 			ifTrue: [ 
 				Transcript show: 'Target field is out of Bounds'.
 				^false
 			].	
-
-		fx := fromCoords getX.  fy := fromCoords getY.  tx := toCoords getX.  ty := toCoords getY.
 
 		targetPos := field atCoords: toCoords.
 
@@ -183,13 +190,17 @@ Piece subclass: Bishop [
 
         validMove: field withFromCoords: fromCoords withToCoords: toCoords [
 		| fx fy tx ty targetPos isWForwardMove isBForwardMove isHittingBlack isHittingWhite|
-		(super targetIsOutOfBounds: toCoords getX Y: toCoords getY)
+		fx := fromCoords getX.  
+		fy := fromCoords getY.  
+		tx := toCoords getX.  
+		ty := toCoords getY.
+
+		(super targetIsOutOfBounds: tx Y: ty)
 			ifTrue: [ 
 				Transcript show: 'Target field is out of Bounds'.
 				^false
 			].	
 
-		fx := fromCoords getX.  fy := fromCoords getY.  tx := toCoords getX.  ty := toCoords getY.
 
 		targetPos := field atCoords: toCoords.
 
@@ -219,6 +230,12 @@ Piece subclass: King [
 	    tx := toCoords getX.
 	    ty := toCoords getY.
 
+	    (super targetIsOutOfBounds: tx Y: ty)
+		ifTrue: [ 
+			Transcript show: 'Target field is out of Bounds'.
+			^false
+		].	
+
 	    targetPos := field atCoords: toCoords.
 
 	    (targetPos ~= Nil and: [targetPos color = self color])
@@ -241,7 +258,10 @@ Piece subclass: Queen [
 	isPathClearFrom: field from: fromCoords to: toCoords [
 	    | fx fy tx ty stepX stepY x y coords |
 
-	    fx := fromCoords getX.  fy := fromCoords getY.  tx := toCoords getX.  ty := toCoords getY.
+	    fx := fromCoords getX.  
+	    fy := fromCoords getY.  
+	    tx := toCoords getX.  
+	    ty := toCoords getY.
 
 	    "We are calculating the steps, if theres not step in X direction the stepX is 0"
 	    stepX := (tx = fx)
@@ -279,6 +299,12 @@ Piece subclass: Queen [
 	    tx := toCoords getX.
 	    ty := toCoords getY.
 
+	    (super targetIsOutOfBounds: tx Y: ty)
+		ifTrue: [ 
+			Transcript show: 'Target field is out of Bounds'; nl.
+			^false
+		].	
+
 	    targetPos := field atCoords: toCoords.
 
 	    (targetPos ~= Nil and: [targetPos color = self color])
@@ -302,6 +328,36 @@ Piece subclass: Knight [
 	symbol [
 	      ^'K'.
 	]
+        validMove: field withFromCoords: fromCoords withToCoords: toCoords [
+            | fx fy tx ty targetPos dy dx |
+
+	    fx := fromCoords getX.
+	    fy := fromCoords getY.
+	    tx := toCoords getX.
+	    ty := toCoords getY.
+
+	    (super targetIsOutOfBounds: tx Y: ty)
+		ifTrue: [ 
+			Transcript show: 'Target field is out of Bounds'; nl.
+			^false
+		].	
+
+	    targetPos := field atCoords: toCoords.
+
+	    (targetPos ~= Nil and: [targetPos color = self color])
+		ifTrue: [^false].
+
+	    ((fx = tx) and: [fy = ty])
+		ifTrue: [^false].
+
+	    dx := (tx - fx) abs.
+	    dy := (ty - fy) abs.
+
+	    (((dx = 2) and: [dy = 1]) or: [((dx = 1) and: [dy = 2])])
+                ifFalse: [^false].
+
+	    ^true
+	    ]
 ]
 
 Object subclass: Coords [
