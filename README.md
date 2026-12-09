@@ -6,6 +6,6 @@ Very basic chess for the cli. To start use:
 
 Open TODOs:
 
-* Check and check mate condition to determine the winner
+* Check mate condition to determine the winner
 
 * gui or web interface
