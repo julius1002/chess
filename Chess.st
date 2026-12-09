@@ -17,9 +17,16 @@ nextPlayer := white.
 [true] whileTrue: [
     |x y tx ty inputStr fromCoordsStr toCoordsStr fromCoords toCoords fpos|
 
-    Transcript show: 
+    Transcript show:
              (Character nl asString),
-	     nextPlayer color, ' it is your turn.', (Character nl asString), 
+	     nextPlayer color, ' it is your turn.', (Character nl asString).
+
+    (field kingIsInCheck: (nextPlayer color))
+	       	ifTrue: [
+			Transcript show: 'You are currently in check';nl.
+		].
+
+    Transcript show: 
 	     'To move a figure from (x, y) to (nx, ny) first type the from-coords "x,y" and hit enter', (Character nl asString), 
 	     'Type exit to quit the game';nl.
 	     
@@ -55,9 +62,7 @@ nextPlayer := white.
     fromCoords := fromCoords init: x withY: y.
     toCoords := toCoords init: tx withY: ty.
 
-    movedPiece := nextPlayer get: fromCoords withToCoords: toCoords.
-
-    movedPiece  printNl.
+    movedPiece := nextPlayer move: fromCoords withToCoords: toCoords.
 
     (movedPiece ~= Nil)
 	ifTrue: [

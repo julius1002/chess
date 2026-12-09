@@ -1,8 +1,21 @@
 Object subclass: Piece [
-	|color|
+	|color x y|
 
 	init: aColor[
 		color := aColor
+	]
+
+	setX: aX setY: aY [
+		x := aX.
+		y := aY
+	]
+
+	getX [
+		^x
+	]
+
+	getY [
+		^y
 	]
 
 	symbol [
@@ -393,7 +406,7 @@ Object subclass: Player [
 	    ^piece
       ]
 
-      get: fromCoords withToCoords: toCoords [
+      move: fromCoords withToCoords: toCoords [
 	    | movingPiece fx fy tx ty|
 	    fx := fromCoords getX.
 	    fy := fromCoords getY.
@@ -429,6 +442,14 @@ Object subclass: Player [
 	    chessField atX: tx atY: ty put: movingPiece.
 	    chessField atX: fx atY: fy put: Nil.
 
+            (chessField kingIsInCheck: (self color))
+	       	ifTrue: [
+			Transcript show: 'Invalid move. You are still in check!';nl.
+			chessField atX: fx atY: fy put: movingPiece.
+			chessField atX: tx atY: ty put: Nil.
+			^Nil
+	    ].
+
 	    ^movingPiece
       ]
 
@@ -455,22 +476,36 @@ Object subclass: ChessField [
            |col|
            col := field at: y.
 	   col at: x put: val.
+	   (val ~= Nil) 
+	       ifTrue: [
+		   val setX: x setY: y.
+	       ].
 	   ^col at: x.
+       ]
+
+       atX: x atY: y[
+           |col|
+           col := field at: y.
+	   ^col at: x.
+       ]
+
+       field [
+	       ^field
        ]
 
        initPieces [
 	       |p|
-	     1 to: 8 do: [:i | 
+	     "1 to: 8 do: [:i | 
 		     p := Pawn new.
 		     p init: 'B'.
-		     self atX: i atY: 2 put: p.  
+		     self atX: i atY: 2 put: p
 	     ].
 
 	     1 to: 8 do: [:i | 
 		     p := Pawn new.
 		     p init: 'W'.
-		     self atX: i atY: 7 put: p.  
-	     ].
+		     self atX: i atY: 7 put: p
+	     ]."
 
 	     p := Rook new.
 	     p init: 'W'.
@@ -534,10 +569,41 @@ Object subclass: ChessField [
 
 	     p := Queen new.
 	     p init: 'W'.
-	     self atX: 4 atY: 8 put: p.
+	     self atX: 4 atY: 8 put: p
+       ]
+ 
+       kingIsInCheck: color [
+	       |isCheck piece king flatBoard whiteKing tx ty toCoords fromCoords opColor|
+		flatBoard := OrderedCollection new.
+		1 to: 8 do: [:row |
+		    flatBoard addAll: (self field at: row).
+		].
+		whiteKing := flatBoard detect: [:el |
+		          (el ~= Nil and: [(el color) = color and: [(el symbol) = 'G']])
+		] ifNone: [nil].
+
+		tx := whiteKing getX.
+		ty := whiteKing getY.
+
+		toCoords := Coords new.
+		toCoords := toCoords init: tx withY: ty.
+		(color == 'W')
+		      ifTrue: [ opColor := 'B']
+		      ifFalse: [ opColor := 'W'].
+
+		flatBoard := flatBoard select: [:el | (el ~= Nil and: [(el color) = opColor])].
+
+		flatBoard := flatBoard select: [:el |
+		           fromCoords := Coords new.
+		           fromCoords := fromCoords init: (el getX) withY: (el getY).
+		           el validMove: self withFromCoords: fromCoords withToCoords: toCoords
+
+		].
+		isCheck := flatBoard notEmpty.
+		^isCheck
        ]
 
-       print [ 
+       print [
 	       |f j|
 	       j := 1.
 	       Transcript show: '';nl.
