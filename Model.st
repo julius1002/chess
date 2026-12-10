@@ -48,12 +48,14 @@ Object subclass: Piece [
 ]
 
 Piece subclass: Pawn [
+	|moves|
+
 	symbol [
 		^'P'
 	]
 
         validMove: field withFromCoords: fromCoords withToCoords: toCoords [
-		| fx fy tx ty targetPos isWForwardMove isBForwardMove isHittingBlack isHittingWhite|
+		| fx fy tx ty targetPos isWForwardMove isDoubleWForwardMove isDoubleBForwardMove isBForwardMove isHittingBlack isHittingWhite|
 		fx := fromCoords getX.
 	      	fy := fromCoords getY.
 	      	tx := toCoords getX.
@@ -70,12 +72,16 @@ Piece subclass: Pawn [
 		(self color = 'W' )
 			ifTrue: [
                                  isWForwardMove := (fy - 1) = ty and: [(fx = tx) and: [targetPos = Nil]].
+
+                                 isDoubleWForwardMove := (moves isNil) and: [(fy - 2) = ty and: [(fx = tx) and: [targetPos = Nil]]].
 				 isHittingBlack := (fy - 1) = ty and: [
 					((fx - 1 = tx) or: [fx + 1 = tx]) and: [
 					targetPos ~= Nil and: [targetPos color = 'B']]
 				 ].
-				 (isWForwardMove or: [isHittingBlack])
+
+				 (isWForwardMove or: [isDoubleWForwardMove or: [isHittingBlack]])
 					ifTrue: [
+						moves := true.
 						^true
 					]
 			].
@@ -83,12 +89,16 @@ Piece subclass: Pawn [
 		(self color = 'B' )
 			ifTrue: [
                                  isBForwardMove := (fy + 1) = ty and: [(fx = tx) and: [targetPos = Nil]].
+
+                                 isDoubleBForwardMove := (moves isNil) and: [(fy + 2) = ty and: [(fx = tx) and: [targetPos = Nil]]].
 				 isHittingWhite := (fy + 1) = ty and: [
 					((fx - 1 = tx) or: [fx + 1 = tx]) and: [
 					targetPos ~= Nil and: [targetPos color = 'W']]
 				 ].
-				 (isBForwardMove or: [isHittingWhite])
+
+				 (isBForwardMove or: [isDoubleBForwardMove or: [isHittingWhite]])
 					ifTrue: [
+						moves := true.
 						^true
 					]
 			].
@@ -495,7 +505,7 @@ Object subclass: ChessField [
 
        initPieces [
 	       |p|
-	     "1 to: 8 do: [:i | 
+	     1 to: 8 do: [:i | 
 		     p := Pawn new.
 		     p init: 'B'.
 		     self atX: i atY: 2 put: p
@@ -505,7 +515,7 @@ Object subclass: ChessField [
 		     p := Pawn new.
 		     p init: 'W'.
 		     self atX: i atY: 7 put: p
-	     ]."
+	     ].
 
 	     p := Rook new.
 	     p init: 'W'.
