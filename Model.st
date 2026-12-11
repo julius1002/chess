@@ -33,9 +33,11 @@ Object subclass: Piece [
 	]
 
 	targetIsOutOfBounds: x Y: y [
-		|oob|
-		oob := x > 8 or: [y > 8].
-		^oob
+	    ^(x < 1) or: [
+		(x > 8) or: [
+		    (y < 1) or: [y > 8]
+		]
+	    ]
 	]
 
 	isPathClearFrom: fromCoords to: toCoords [
@@ -147,7 +149,8 @@ Piece subclass: Rook [
 	]
 
         validMove: field withFromCoords: fromCoords withToCoords: toCoords [
-		| fx fy tx ty targetPos isWForwardMove isBForwardMove isHittingBlack isHittingWhite|
+		| fx fy tx ty targetPos |
+
 		fx := fromCoords getX.
 	      	fy := fromCoords getY.
 	      	tx := toCoords getX.
@@ -583,17 +586,17 @@ Object subclass: ChessField [
        ]
  
        kingIsInCheck: color [
-	       |isCheck piece king flatBoard whiteKing tx ty toCoords fromCoords opColor|
+	       |isCheck piece king flatBoard king tx ty toCoords fromCoords opColor|
 		flatBoard := OrderedCollection new.
 		1 to: 8 do: [:row |
 		    flatBoard addAll: (self field at: row).
 		].
-		whiteKing := flatBoard detect: [:el |
+		king := flatBoard detect: [:el |
 		          (el ~= Nil and: [(el color) = color and: [(el symbol) = 'G']])
 		] ifNone: [nil].
 
-		tx := whiteKing getX.
-		ty := whiteKing getY.
+		tx := king getX.
+		ty := king getY.
 
 		toCoords := Coords new.
 		toCoords := toCoords init: tx withY: ty.
